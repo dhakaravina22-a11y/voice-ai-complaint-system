@@ -6,8 +6,10 @@ from dataclasses import dataclass
 from .console import Console, GoBack
 from .models import AccessDenied, Role, User
 from .screens.auth import AuthScreens
+from .screens.complaints import ComplaintScreens
 from .screens.voice import VoiceScreens
 from .services.auth import AuthService
+from .services.complaints import ComplaintService
 from .services.drafts import DraftService
 from .services.reminders import ReminderService
 from .speech import Recorder
@@ -18,11 +20,13 @@ class Services:
     auth: AuthService
     drafts: DraftService
     reminders: ReminderService
+    complaints: ComplaintService
 
 
 class App(
     AuthScreens,
     VoiceScreens,
+    ComplaintScreens,
 ):
     def __init__(self, console: Console, services: Services, recorder: Recorder):
         self.ui = console
@@ -54,6 +58,7 @@ class App(
             ("Record complaint", self._record),
             ("Use an audio file", self._audio_file),
             ("Type complaint", self._type),
+            ("My complaints", self._my_complaints),
             ("Notifications", self._notifications),
         ]
         menus = {

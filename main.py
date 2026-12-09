@@ -14,6 +14,7 @@ from app.notifications import (ConsoleNotificationService, EmailNotificationServ
                                NotificationService, Notifier)
 from app.repositories import ActivityRepository, CategoryRepository
 from app.services.auth import AuthService
+from app.services.complaints import ComplaintService
 from app.services.drafts import DraftService
 from app.services.reminders import ReminderService
 from app.speech import DeepgramAdapter, Recorder, SpeechToTextService
@@ -28,6 +29,7 @@ def build_services(db: Database, config: Config, speech: SpeechToTextService, ai
         auth=AuthService(*shared),
         drafts=DraftService(speech, ai, CategoryRepository(db)),
         reminders=ReminderService(*shared),
+        complaints=ComplaintService(*shared, duplicate_hours=config.duplicate_hours),
     )
 
 
