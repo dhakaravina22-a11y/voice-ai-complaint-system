@@ -50,11 +50,19 @@ class FakeRecorder:
         return b"audio"
 
 
+class FakeEmail:
+    def __init__(self):
+        self.sent = []
+
+    def send(self, user, message):
+        self.sent.append((user.email, message))
+
+
 class World:
     def __init__(self, path=":memory:"):
         self.now = datetime(2026, 12, 7, 10, 0)  # A Monday
         self.db = Database(path)
-        self.speech, self.ai = FakeSpeech(), FakeAI()
+        self.speech, self.ai, self.email = FakeSpeech(), FakeAI(), FakeEmail()
         self.recorder = FakeRecorder()
         self.s = self.services(self.db)
         self.admin = self.add("admin", Role.ADMIN)
@@ -67,7 +75,7 @@ class World:
 
     def services(self, db):
         return build_services(db, SimpleNamespace(duplicate_hours=24), self.speech, self.ai,
-                              clock=lambda: self.now)
+                              self.email, clock=lambda: self.now)
 
     def add(self, name, role, manager=None):
         return self.s.auth.register(name, f"{name}@test.com", PASSWORD, role, manager and manager.id)

@@ -10,19 +10,24 @@ from app.config import Config, load_config
 from app.console import Console
 from app.database import Database
 from app.menus import App, Services
-from app.repositories import CategoryRepository
+from app.notifications import (ConsoleNotificationService, EmailNotificationService,
+                               NotificationService, Notifier)
+from app.repositories import ActivityRepository, CategoryRepository
 from app.services.auth import AuthService
 from app.services.drafts import DraftService
+from app.services.reminders import ReminderService
 from app.speech import DeepgramAdapter, Recorder, SpeechToTextService
 
 
 def build_services(db: Database, config: Config, speech: SpeechToTextService, ai: AIService,
-                   clock=datetime.now) -> Services:
+                   email: NotificationService, clock=datetime.now) -> Services:
     """Connect the parts. Tests pass in stand-ins for the outside services."""
-    shared = (db, clock)
+    notifier = Notifier(db, ConsoleNotificationService(ActivityRepository(db), clock), email)
+    shared = (db, notifier, clock)
     return Services(
         auth=AuthService(*shared),
         drafts=DraftService(speech, ai, CategoryRepository(db)),
+        reminders=ReminderService(*shared),
     )
 
 
@@ -36,7 +41,7 @@ def main() -> None:
     try:
         services = build_services(
             db, config, DeepgramAdapter(config.deepgram_key),
-            GeminiAdapter(config.gemini_key, config.gemini_model))
+            GeminiAdapter(config.gemini_key, config.gemini_model), EmailNotificationService(config))
         App(Console(), services, Recorder()).run()
     finally:
         db.close()
