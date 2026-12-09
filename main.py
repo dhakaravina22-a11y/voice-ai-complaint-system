@@ -5,18 +5,24 @@ import logging
 import sys
 from datetime import datetime
 
-from app.config import load_config
+from app.ai import AIService, GeminiAdapter
+from app.config import Config, load_config
 from app.console import Console
 from app.database import Database
 from app.menus import App, Services
+from app.repositories import CategoryRepository
 from app.services.auth import AuthService
+from app.services.drafts import DraftService
+from app.speech import DeepgramAdapter, Recorder, SpeechToTextService
 
 
-def build_services(db: Database, clock=datetime.now) -> Services:
-    """Connect the parts."""
+def build_services(db: Database, config: Config, speech: SpeechToTextService, ai: AIService,
+                   clock=datetime.now) -> Services:
+    """Connect the parts. Tests pass in stand-ins for the outside services."""
     shared = (db, clock)
     return Services(
         auth=AuthService(*shared),
+        drafts=DraftService(speech, ai, CategoryRepository(db)),
     )
 
 
@@ -28,8 +34,10 @@ def main() -> None:
     logging.basicConfig(filename=config.db_path.with_name("app.log"), level=logging.WARNING,
                         format="%(asctime)s %(levelname)s %(message)s", encoding="utf-8")
     try:
-        services = build_services(db)
-        App(Console(), services).run()
+        services = build_services(
+            db, config, DeepgramAdapter(config.deepgram_key),
+            GeminiAdapter(config.gemini_key, config.gemini_model))
+        App(Console(), services, Recorder()).run()
     finally:
         db.close()
 

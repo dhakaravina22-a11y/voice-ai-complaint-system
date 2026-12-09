@@ -2,25 +2,61 @@
 import sys
 from datetime import datetime
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from app.ai import AIService
 from app.console import Console
 from app.database import Database
 from app.menus import App
-from app.models import Role
+from app.models import Draft, Role
+from app.speech import SpeechToTextService
 from main import build_services
 
 PASSWORD = "Password123"
+
+
+class FakeSpeech(SpeechToTextService):
+    text, error = "Mera laptop kaam nahi kar raha hai, my seat is B-214", None
+
+    def transcribe(self, audio, content_type):
+        if self.error:
+            raise self.error
+        return self.text
+
+
+class FakeAI(AIService):
+    error = None
+    result = dict(title="Laptop not working", description="The laptop is not working.",
+                  seat="B-214", category="Laptop")
+
+    def draft(self, transcript, categories):
+        if self.error:
+            raise self.error
+        self.categories = categories
+        return Draft(transcript=transcript, **self.result)
+
+
+class FakeRecorder:
+    error = None
+
+    def record(self, wait_for_stop):
+        if self.error:
+            raise self.error
+        wait_for_stop()
+        return b"audio"
 
 
 class World:
     def __init__(self, path=":memory:"):
         self.now = datetime(2026, 12, 7, 10, 0)  # A Monday
         self.db = Database(path)
-        self.s = build_services(self.db, clock=lambda: self.now)
+        self.speech, self.ai = FakeSpeech(), FakeAI()
+        self.recorder = FakeRecorder()
+        self.s = self.services(self.db)
         self.admin = self.add("admin", Role.ADMIN)
         self.head = self.add("head", Role.MANAGER)
         self.manager = self.add("manager", Role.MANAGER, self.head)
@@ -29,13 +65,17 @@ class World:
         self.it1 = self.add("it1", Role.IT_AGENT)
         self.it2 = self.add("it2", Role.IT_AGENT)
 
+    def services(self, db):
+        return build_services(db, SimpleNamespace(duplicate_hours=24), self.speech, self.ai,
+                              clock=lambda: self.now)
+
     def add(self, name, role, manager=None):
         return self.s.auth.register(name, f"{name}@test.com", PASSWORD, role, manager and manager.id)
 
     def type(self, user, *answers, screen=None):
         """Drive the real screens with typed answers, and return what was printed."""
         out, left = [], list(answers)
-        app = App(Console(lambda prompt: left.pop(0), out.append), self.s)
+        app = App(Console(lambda prompt: left.pop(0), out.append), self.s, self.recorder)
         app.user = user
         if screen:
             app.ui.attempt(getattr(app, screen))
