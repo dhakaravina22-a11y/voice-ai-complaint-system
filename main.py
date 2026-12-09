@@ -17,6 +17,7 @@ from app.services.approvals import ApprovalService
 from app.services.auth import AuthService
 from app.services.complaints import ComplaintService
 from app.services.drafts import DraftService
+from app.services.it import ITService
 from app.services.reminders import ReminderService
 from app.speech import DeepgramAdapter, Recorder, SpeechToTextService
 
@@ -32,6 +33,7 @@ def build_services(db: Database, config: Config, speech: SpeechToTextService, ai
         reminders=ReminderService(*shared),
         complaints=ComplaintService(*shared, duplicate_hours=config.duplicate_hours),
         approvals=ApprovalService(*shared),
+        it=ITService(*shared),
     )
 
 
