@@ -80,6 +80,21 @@ class World:
     def add(self, name, role, manager=None):
         return self.s.auth.register(name, f"{name}@test.com", PASSWORD, role, manager and manager.id)
 
+    def draft(self, **changes):
+        return Draft(**{**dict(transcript="words", **FakeAI.result), **changes})
+
+    def submit(self, user=None, **changes):
+        return self.s.complaints.submit(user or self.employee, self.draft(**changes))
+
+    def get(self, c):
+        return self.s.complaints.complaints.get(c.id)
+
+    def messages(self, user):
+        return [n["message"] for n in self.s.auth.activity.notifications(user.id)]
+
+    def actions(self, c):
+        return [h["action"] for h in self.s.complaints.history(self.admin, c.id)]
+
     def type(self, user, *answers, screen=None):
         """Drive the real screens with typed answers, and return what was printed."""
         out, left = [], list(answers)

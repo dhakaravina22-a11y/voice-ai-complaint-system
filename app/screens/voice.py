@@ -93,6 +93,3 @@ class VoiceScreens:
             draft.category = self._pick_category()
         elif choice == 4:
             draft.priority = self._pick_priority()
-
-    def _submit(self, draft: Draft) -> None:
-        self.ui.show("Submitting is added in Module 3.")
