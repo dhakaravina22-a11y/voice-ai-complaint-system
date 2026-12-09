@@ -8,11 +8,13 @@ from .models import AccessDenied, Role, User
 from .screens.approvals import ApprovalScreens
 from .screens.auth import AuthScreens
 from .screens.complaints import ComplaintScreens
+from .screens.it import ITScreens
 from .screens.voice import VoiceScreens
 from .services.approvals import ApprovalService
 from .services.auth import AuthService
 from .services.complaints import ComplaintService
 from .services.drafts import DraftService
+from .services.it import ITService
 from .services.reminders import ReminderService
 from .speech import Recorder
 
@@ -24,6 +26,7 @@ class Services:
     reminders: ReminderService
     complaints: ComplaintService
     approvals: ApprovalService
+    it: ITService
 
 
 class App(
@@ -31,6 +34,7 @@ class App(
     VoiceScreens,
     ComplaintScreens,
     ApprovalScreens,
+    ITScreens,
 ):
     def __init__(self, console: Console, services: Services, recorder: Recorder):
         self.ui = console
@@ -73,6 +77,8 @@ class App(
                 *employee,
             ],
             Role.IT_AGENT: [
+                ("Complaint queue", self._queue),
+                ("My assigned complaints", self._assigned),
                 ("Notifications", self._notifications),
             ],
             Role.ADMIN: [
