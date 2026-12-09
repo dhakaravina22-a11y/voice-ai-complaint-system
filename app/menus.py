@@ -6,20 +6,26 @@ from dataclasses import dataclass
 from .console import Console, GoBack
 from .models import AccessDenied, Role, User
 from .screens.auth import AuthScreens
+from .screens.voice import VoiceScreens
 from .services.auth import AuthService
+from .services.drafts import DraftService
+from .speech import Recorder
 
 
 @dataclass
 class Services:
     auth: AuthService
+    drafts: DraftService
 
 
 class App(
     AuthScreens,
+    VoiceScreens,
 ):
-    def __init__(self, console: Console, services: Services):
+    def __init__(self, console: Console, services: Services, recorder: Recorder):
         self.ui = console
         self.s = services
+        self.recorder = recorder
         self.user: User | None = None
 
     def run(self) -> None:
@@ -42,6 +48,9 @@ class App(
 
     def _session(self) -> None:
         employee = [
+            ("Record complaint", self._record),
+            ("Use an audio file", self._audio_file),
+            ("Type complaint", self._type),
         ]
         menus = {
             Role.EMPLOYEE: employee,
