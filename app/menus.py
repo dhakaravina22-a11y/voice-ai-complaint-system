@@ -5,17 +5,20 @@ from dataclasses import dataclass
 
 from .console import Console, GoBack
 from .models import AccessDenied, Role, User
+from .screens.admin import AdminScreens
 from .screens.approvals import ApprovalScreens
 from .screens.auth import AuthScreens
 from .screens.complaints import ComplaintScreens
 from .screens.it import ITScreens
 from .screens.voice import VoiceScreens
+from .services.admin import AdminService
 from .services.approvals import ApprovalService
 from .services.auth import AuthService
 from .services.complaints import ComplaintService
 from .services.drafts import DraftService
 from .services.it import ITService
 from .services.reminders import ReminderService
+from .services.reports import ReportService
 from .speech import Recorder
 
 
@@ -27,6 +30,8 @@ class Services:
     complaints: ComplaintService
     approvals: ApprovalService
     it: ITService
+    admin: AdminService
+    reports: ReportService
 
 
 class App(
@@ -35,6 +40,7 @@ class App(
     ComplaintScreens,
     ApprovalScreens,
     ITScreens,
+    AdminScreens,
 ):
     def __init__(self, console: Console, services: Services, recorder: Recorder):
         self.ui = console
@@ -79,9 +85,14 @@ class App(
             Role.IT_AGENT: [
                 ("Complaint queue", self._queue),
                 ("My assigned complaints", self._assigned),
+                ("Reports", self._reports),
                 ("Notifications", self._notifications),
             ],
             Role.ADMIN: [
+                ("Manage users", self._users),
+                ("Manage categories", self._categories),
+                ("All complaints", self._all_complaints),
+                ("Reports", self._reports),
                 ("Notifications", self._notifications),
             ],
         }
