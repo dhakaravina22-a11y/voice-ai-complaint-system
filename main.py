@@ -13,6 +13,7 @@ from app.menus import App, Services
 from app.notifications import (ConsoleNotificationService, EmailNotificationService,
                                NotificationService, Notifier)
 from app.repositories import ActivityRepository, CategoryRepository
+from app.services.approvals import ApprovalService
 from app.services.auth import AuthService
 from app.services.complaints import ComplaintService
 from app.services.drafts import DraftService
@@ -30,6 +31,7 @@ def build_services(db: Database, config: Config, speech: SpeechToTextService, ai
         drafts=DraftService(speech, ai, CategoryRepository(db)),
         reminders=ReminderService(*shared),
         complaints=ComplaintService(*shared, duplicate_hours=config.duplicate_hours),
+        approvals=ApprovalService(*shared),
     )
 
 

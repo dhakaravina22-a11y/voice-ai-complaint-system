@@ -5,9 +5,11 @@ from dataclasses import dataclass
 
 from .console import Console, GoBack
 from .models import AccessDenied, Role, User
+from .screens.approvals import ApprovalScreens
 from .screens.auth import AuthScreens
 from .screens.complaints import ComplaintScreens
 from .screens.voice import VoiceScreens
+from .services.approvals import ApprovalService
 from .services.auth import AuthService
 from .services.complaints import ComplaintService
 from .services.drafts import DraftService
@@ -21,12 +23,14 @@ class Services:
     drafts: DraftService
     reminders: ReminderService
     complaints: ComplaintService
+    approvals: ApprovalService
 
 
 class App(
     AuthScreens,
     VoiceScreens,
     ComplaintScreens,
+    ApprovalScreens,
 ):
     def __init__(self, console: Console, services: Services, recorder: Recorder):
         self.ui = console
@@ -64,6 +68,8 @@ class App(
         menus = {
             Role.EMPLOYEE: employee,
             Role.MANAGER: [
+                ("Pending approvals", self._pending),
+                ("Past decisions", self._decided),
                 *employee,
             ],
             Role.IT_AGENT: [
