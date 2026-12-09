@@ -43,4 +43,15 @@ class AuthScreens:
     def _login(self) -> None:
         email = self.ui.ask("Email")
         self.user = self.s.auth.login(email, self.ui.password("Password"))
-        self.ui.show(f"\nWelcome, {self.user.name} ({self.user.role}).")
+        self.s.reminders.run()
+        unread = self.s.auth.unread_count(self.user)
+        self.ui.show(f"\nWelcome, {self.user.name} ({self.user.role}). "
+                     f"You have {unread} new notification{'' if unread == 1 else 's'}.")
+
+    def _notifications(self) -> None:
+        self.ui.heading("Notifications")
+        items = self.s.auth.read_notifications(self.user)
+        for n in items:
+            self.ui.show(f"{'  ' if n['is_read'] else '* '}{n['created_at'][:16].replace('T', ' ')}  {n['message']}")
+        if not items:
+            self.ui.show("You have no notifications.")

@@ -50,3 +50,11 @@ class AuthService(Service):
 
     def refresh(self, user: User) -> User:
         return self._require(user)
+
+    def unread_count(self, user: User) -> int:
+        return self.activity.unread_count(user.id)
+
+    def read_notifications(self, user: User) -> list:
+        items = self.activity.notifications(user.id)
+        self.activity.mark_read(user.id)
+        return items

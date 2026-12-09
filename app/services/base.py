@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from ..database import Database
 from ..models import AccessDenied, AppError, Complaint, Role, User
+from ..notifications import Notifier
 from ..repositories import (ActivityRepository, CategoryRepository, ComplaintRepository,
                             UserRepository)
 
@@ -10,12 +11,13 @@ from ..repositories import (ActivityRepository, CategoryRepository, ComplaintRep
 class Service:
     """Shared tools for the services below."""
 
-    def __init__(self, db: Database, clock):
+    def __init__(self, db: Database, notifier: Notifier, clock):
         self.db = db
         self.users = UserRepository(db)
         self.categories = CategoryRepository(db)
         self.complaints = ComplaintRepository(db)
         self.activity = ActivityRepository(db)
+        self.notifier = notifier
         self.clock = clock
 
     def _require(self, user: User, *roles: Role) -> User:

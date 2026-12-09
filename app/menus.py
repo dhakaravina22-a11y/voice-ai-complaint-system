@@ -9,6 +9,7 @@ from .screens.auth import AuthScreens
 from .screens.voice import VoiceScreens
 from .services.auth import AuthService
 from .services.drafts import DraftService
+from .services.reminders import ReminderService
 from .speech import Recorder
 
 
@@ -16,6 +17,7 @@ from .speech import Recorder
 class Services:
     auth: AuthService
     drafts: DraftService
+    reminders: ReminderService
 
 
 class App(
@@ -30,6 +32,7 @@ class App(
 
     def run(self) -> None:
         try:
+            self.s.reminders.run()
             if not self.s.auth.has_users():
                 self._first_run()
             while True:
@@ -51,6 +54,7 @@ class App(
             ("Record complaint", self._record),
             ("Use an audio file", self._audio_file),
             ("Type complaint", self._type),
+            ("Notifications", self._notifications),
         ]
         menus = {
             Role.EMPLOYEE: employee,
@@ -58,8 +62,10 @@ class App(
                 *employee,
             ],
             Role.IT_AGENT: [
+                ("Notifications", self._notifications),
             ],
             Role.ADMIN: [
+                ("Notifications", self._notifications),
             ],
         }
         while True:
