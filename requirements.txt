@@ -1,0 +1,4 @@
+requests
+sounddevice
+python-dotenv
+pytest
